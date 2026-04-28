@@ -4,9 +4,66 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>基金业务仪表盘</title>
+    <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <div id="root">页面加载中...</div>
+
+    <script>
+      (function () {
+        const root = document.getElementById('root');
+
+        const reactCdnCandidates = [
+          {
+            react: 'https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js',
+            reactDom: 'https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js'
+          },
+          {
+            react: 'https://unpkg.com/react@18/umd/react.production.min.js',
+            reactDom: 'https://unpkg.com/react-dom@18/umd/react-dom.production.min.js'
+          },
+          {
+            react: 'https://cdn.bootcdn.net/ajax/libs/react/18.3.1/umd/react.production.min.js',
+            reactDom: 'https://cdn.bootcdn.net/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js'
+          }
+        ];
+
+        function loadScript(src) {
+          return new Promise(function (resolve, reject) {
+            const s = document.createElement('script');
+            s.src = src;
+            s.async = true;
+            s.onload = resolve;
+            s.onerror = reject;
+            document.body.appendChild(s);
+          });
+        }
+
+        async function loadReactWithFallback() {
+          for (const cdn of reactCdnCandidates) {
+            try {
+              await loadScript(cdn.react);
+              await loadScript(cdn.reactDom);
+              if (window.React && window.ReactDOM) return true;
+            } catch (e) {
+              // try next CDN
+            }
+          }
+          return false;
+        }
+
+        loadReactWithFallback().then(async function (ok) {
+          if (!ok) {
+            root.innerHTML = '加载失败：React CDN 不可用。请检查网络，或稍后重试。';
+            return;
+          }
+          try {
+            await loadScript('./src/app.js');
+          } catch (e) {
+            root.innerHTML = '加载失败：找不到 ./src/app.js，请确认已发布到 /(root)。';
+          }
+        });
+      })();
+    </script>
   </body>
 </html>
