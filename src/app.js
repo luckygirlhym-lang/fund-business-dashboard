@@ -1,5 +1,5 @@
 (function () {
-  const h = React.createElement;
+  const root = document.getElementById('root');
 
   const kpiData = [
     { label: '资产管理规模（AUM）', value: '¥ 128.6 亿', delta: '+2.8%' },
@@ -32,126 +32,106 @@
     { month: '4月', value: 128.6 }
   ];
 
-  function KpiCard(item) {
-    const isPositive = item.delta.startsWith('+');
-    return h(
-      'div',
-      { className: 'card kpi-card', key: item.label },
-      h('p', { className: 'kpi-label' }, item.label),
-      h('p', { className: 'kpi-value' }, item.value),
-      h('p', { className: `kpi-delta ${isPositive ? 'up' : 'down'}` }, item.delta)
-    );
+  function renderKpis() {
+    return kpiData
+      .map((item) => {
+        const cls = item.delta.startsWith('+') ? 'up' : 'down';
+        return `
+          <div class="card kpi-card">
+            <p class="kpi-label">${item.label}</p>
+            <p class="kpi-value">${item.value}</p>
+            <p class="kpi-delta ${cls}">${item.delta}</p>
+          </div>
+        `;
+      })
+      .join('');
   }
 
-  function BarChart(data) {
+  function renderBars() {
     const maxValue = Math.max.apply(
       null,
-      data.map(function (item) {
-        return item.value;
-      })
+      aumTrend.map((item) => item.value)
     );
 
-    return h(
-      'div',
-      { className: 'chart-wrap' },
-      data.map(function (item) {
-        const width = (item.value / maxValue) * 100;
-        return h(
-          'div',
-          { key: item.month, className: 'bar-row' },
-          h('span', { className: 'bar-label' }, item.month),
-          h(
-            'div',
-            { className: 'bar-track' },
-            h('div', { className: 'bar-fill', style: { width: width + '%' } })
-          ),
-          h('span', { className: 'bar-value' }, item.value.toFixed(1) + '亿')
-        );
+    return aumTrend
+      .map((item) => {
+        const width = ((item.value / maxValue) * 100).toFixed(2);
+        return `
+          <div class="bar-row">
+            <span class="bar-label">${item.month}</span>
+            <div class="bar-track"><div class="bar-fill" style="width: ${width}%"></div></div>
+            <span class="bar-value">${item.value.toFixed(1)}亿</span>
+          </div>
+        `;
       })
-    );
+      .join('');
   }
 
-  function App() {
-    return h(
-      'div',
-      { className: 'dashboard' },
-      h(
-        'header',
-        null,
-        h('h1', null, '基金业务仪表盘'),
-        h('p', null, '数据时间：2026-04-28（演示假数据）')
-      ),
-      h(
-        'section',
-        { className: 'kpi-grid' },
-        kpiData.map(function (item) {
-          return KpiCard(item);
-        })
-      ),
-      h(
-        'section',
-        { className: 'panel-grid' },
-        h(
-          'article',
-          { className: 'card panel' },
-          h('h2', null, 'AUM 月度趋势'),
-          BarChart(aumTrend)
-        ),
-        h(
-          'article',
-          { className: 'card panel' },
-          h('h2', null, '渠道占比'),
-          h(
-            'ul',
-            { className: 'channel-list' },
-            channelData.map(function (item) {
-              return h(
-                'li',
-                { key: item.channel },
-                h('span', null, item.channel),
-                h('strong', null, item.ratio + '%')
-              );
-            })
-          )
-        )
-      ),
-      h(
-        'section',
-        { className: 'card panel' },
-        h('h2', null, '基金业绩概览'),
-        h(
-          'table',
-          null,
-          h(
-            'thead',
-            null,
-            h(
-              'tr',
-              null,
-              h('th', null, '基金名称'),
-              h('th', null, '今年以来'),
-              h('th', null, '近一月'),
-              h('th', null, '风险等级')
-            )
-          ),
-          h(
-            'tbody',
-            null,
-            fundPerformance.map(function (fund) {
-              return h(
-                'tr',
-                { key: fund.name },
-                h('td', null, fund.name),
-                h('td', null, fund.ytd + '%'),
-                h('td', null, fund.oneMonth + '%'),
-                h('td', null, fund.risk)
-              );
-            })
-          )
-        )
+  function renderChannels() {
+    return channelData
+      .map(
+        (item) => `
+          <li>
+            <span>${item.channel}</span>
+            <strong>${item.ratio}%</strong>
+          </li>
+        `
       )
-    );
+      .join('');
   }
 
-  ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+  function renderFunds() {
+    return fundPerformance
+      .map(
+        (fund) => `
+          <tr>
+            <td>${fund.name}</td>
+            <td>${fund.ytd}%</td>
+            <td>${fund.oneMonth}%</td>
+            <td>${fund.risk}</td>
+          </tr>
+        `
+      )
+      .join('');
+  }
+
+  root.innerHTML = `
+    <div class="dashboard">
+      <header>
+        <h1>基金业务仪表盘</h1>
+        <p>数据时间：2026-04-28（演示假数据）</p>
+      </header>
+
+      <section class="kpi-grid">
+        ${renderKpis()}
+      </section>
+
+      <section class="panel-grid">
+        <article class="card panel">
+          <h2>AUM 月度趋势</h2>
+          <div class="chart-wrap">${renderBars()}</div>
+        </article>
+
+        <article class="card panel">
+          <h2>渠道占比</h2>
+          <ul class="channel-list">${renderChannels()}</ul>
+        </article>
+      </section>
+
+      <section class="card panel">
+        <h2>基金业绩概览</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>基金名称</th>
+              <th>今年以来</th>
+              <th>近一月</th>
+              <th>风险等级</th>
+            </tr>
+          </thead>
+          <tbody>${renderFunds()}</tbody>
+        </table>
+      </section>
+    </div>
+  `;
 })();
