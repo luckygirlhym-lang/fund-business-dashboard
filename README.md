@@ -4,13 +4,15 @@
 
 ## 为什么你“发布后打不开”
 
-你之前直接发布源码时，页面会去加载 `main.jsx` 这类需要打包器编译的文件，浏览器无法直接运行 JSX，所以会白屏。
+常见原因有两个：
 
-本仓库已改为 **免打包可直接发布** 方案：
+1. 发布的是需要打包的 JSX 源码（浏览器无法直接执行）。
+2. 所用 CDN 在当前网络不可达，导致 React 脚本加载失败。
 
-- `index.html` 直接加载 CDN 版 React/ReactDOM
-- 页面逻辑在 `src/app.js`（纯浏览器可执行 JS）
-- 样式在 `src/styles.css`
+本仓库已做两项处理：
+
+- 页面改为纯浏览器可执行 JS（`src/app.js`），无需打包。
+- `index.html` 增加 **多 CDN 自动回退**（jsDelivr → unpkg → bootcdn）。
 
 ## 直接发布（推荐）
 
@@ -20,8 +22,16 @@
 - `src/app.js`
 - `src/styles.css`
 
-即可打开页面。
+GitHub Pages 请确认：
 
-## 如果你要改回工程化（Vite）
+- Branch：`main`
+- Folder：`/(root)`
 
-`package.json` 仍保留了 Vite 配置，后续可继续用 `npm install && npm run dev` 进行本地开发。
+## 空白页快速排查
+
+1. 打开浏览器开发者工具 Console：
+   - 如果看到 `React CDN 不可用`，说明网络拦截了 CDN。
+   - 如果看到 `找不到 ./src/app.js`，说明发布目录不完整。
+2. 直接访问以下地址确认静态文件是否存在：
+   - `https://<用户名>.github.io/<仓库名>/src/app.js`
+   - `https://<用户名>.github.io/<仓库名>/src/styles.css`
